@@ -6,35 +6,58 @@ Selective Android shared-storage backup for Windows. Stream files over an author
 
 The tool backs up files that the Android shell can read under `/sdcard`. It does not create a system image or recover app-private databases, credentials, authenticator accounts, DRM media, or complete chat histories. Use the Android or app-specific export tools for those; keep the source phone until you have checked all the data you need.
 
-## Quick start
+## Beginner guide
 
-1. Install [Python 3.13 or newer for Windows](https://www.python.org/downloads/windows/) and extract [Google Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools) to a local folder. The tool uses the Python standard library. Download and unpack this repository, then open PowerShell in its directory.
-2. Enable Developer options and USB debugging. Menu names vary by Android build. On some Xiaomi builds, Developer options appears under Additional settings after repeatedly tapping the MIUI or OS version entry. Unlock the phone, connect with a USB data cable, and accept the RSA debugging prompt for your trusted PC. [Android USB debugging guide](https://developer.android.com/studio/debug/dev-options)
-3. Check ADB and create a plan in a dedicated local destination with space for both the TARs and the extracted files.
+Use this to copy photos, documents, downloads, and other accessible files from your phone to a Windows PC. You’ll preview the backup first, then copy and open your files.
+
+### 1. Download the project and tools
+
+Install [Python 3.13 or newer](https://www.python.org/downloads/windows/). Download [Google’s Platform-Tools for Windows](https://developer.android.com/tools/releases/platform-tools) and unzip them. Keep `adb.exe` with the other files from that ZIP. On this GitHub page, click **Code → Download ZIP** and unzip the project too. Open the project folder in File Explorer, type `powershell` in the address bar, and press Enter. That opens PowerShell in the folder containing `android_usb_backup.py`.
+
+### 2. Connect and check your phone
+
+On the phone, enable **Developer options** and **USB debugging**. On some Xiaomi phones, tap the MIUI or OS version repeatedly, then look under **Additional settings**. Unlock the phone, connect it with a USB data cable, and accept **Allow USB debugging** for your PC. [Android USB debugging guide](https://developer.android.com/studio/debug/dev-options)
+
+In PowerShell, change the first path to where you unzipped `adb.exe`. The second is where your backup will go. Choose a new, dedicated folder with space for both the archives and the copied files. Keep this PowerShell window open for the remaining steps.
 
 ```powershell
 $adb = 'C:\Tools\platform-tools\adb.exe'
 $run = 'C:\AndroidBackup\MyPhone'
 py --version
 & $adb devices -l
+```
+
+Continue when you see your phone listed with the word `device`. For `unauthorized`, unlock the phone and accept the prompt. For `offline` or an empty list, reconnect and try a different data cable or USB port. If `py` is unavailable, try `python --version` and use `python` below. For your first run, leave just one USB phone connected.
+
+### 3. Preview, then copy
+
+```powershell
 py .\android_usb_backup.py plan --adb $adb --dest $run
 ```
 
-The intended phone should show `device`. For multiple USB phones, add `--device SERIAL` with the exact serial from `adb devices -l`. Keep serials out of public reports. If ADB is on `PATH`, you can omit `--adb`. Use `python` instead of `py` if that is how your Python installation is configured.
-
-4. Review the selected size, job count, and `.android-backup/exclusions.txt`. The default applies no content exclusions. To change the selection policy of an existing plan, use a fresh destination.
+Check the selected size and available space. The preview saves a plan on the PC and transfers no archives. The default applies no exclusions. If you add an exclusion profile later, use a new backup folder and review `.android-backup/exclusions.txt` there.
 
 ```powershell
 py .\android_usb_backup.py backup --adb $adb --dest $run
-py .\android_usb_backup.py status --dest $run
-py .\android_usb_backup.py verify --dest $run
-py .\android_usb_backup.py extract --dest $run
-py .\android_usb_backup.py verify --dest $run
 ```
 
-If the cable disconnects, reconnect and authorize the **same phone**, then run `resume` with the same `--dest`. The tool checks existing archives against their receipts and retries unfinished archives from the beginning of each job. See [the operator guide](docs/operations.md) for recovery, supplementary backups, file reconstruction, and cleanup.
+Wait for **ALL PLANNED BACKUP JOBS VERIFIED SUCCESSFULLY.** If the cable comes out or you stop the run, reconnect the **same phone** and use the same backup folder. Verified archives are reused. The unfinished archive starts again from its beginning.
 
-Add `--extract-after` to `backup`, `resume`, or `supplement` to run verified extraction after the transfer completes. Archive cleanup is a separate choice.
+```powershell
+py .\android_usb_backup.py resume --adb $adb --dest $run
+```
+
+### 4. Open and check your files
+
+Run these commands one at a time after the backup succeeds. Extraction turns the archives into regular folders. Verification rechecks the local copies.
+
+```powershell
+py .\android_usb_backup.py extract --dest $run
+py .\android_usb_backup.py verify --dest $run
+explorer.exe "$run\shared-storage"
+```
+
+Open a few important files and check that all the categories you need are present before resetting your old phone. Keep the archives with the backup. Cleanup is optional and is covered in the [operator guide](docs/operations.md), along with multiple phones, exclusion profiles, and supplementary backups.
 
 ## What makes a checkpoint recoverable
 
