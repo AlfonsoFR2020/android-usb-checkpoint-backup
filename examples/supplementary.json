@@ -1,0 +1,7 @@
+{
+  "exclude": [
+    "Android/data/com.example.music/files/downloaded_audio"
+  ],
+  "exclude_globs": [],
+  "exclude_app_caches": false
+}

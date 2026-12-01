@@ -1,0 +1,10 @@
+{
+  "exclude": [
+    "Android/data/com.example.music/files/downloaded_audio"
+  ],
+  "exclude_globs": [
+    "Android/data/com.example.gallery/files/thumbnail_cache/**"
+  ],
+  "exclude_app_caches": false,
+  "archive_command_budget": 12000
+}
