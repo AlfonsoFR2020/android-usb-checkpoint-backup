@@ -4,11 +4,31 @@ Selective Android shared-storage backup for Windows. Stream files over an author
 
 ![License MIT](https://img.shields.io/badge/license-MIT-00675b) ![Python 3.13 or newer](https://img.shields.io/badge/Python-3.13%2B-326789) ![Host Windows](https://img.shields.io/badge/host-Windows-445a65)
 
-The tool backs up files that the Android shell can read under `/sdcard`. It does not create a system image or recover app-private databases, credentials, authenticator accounts, DRM media, or complete chat histories. Use the Android or app-specific export tools for those; keep the source phone until you have checked all the data you need.
+[See what gets copied](#what-gets-backed-up) · [Follow the beginner guide](#beginner-guide)
+
+## What gets backed up?
+
+The tool copies ordinary files from the phone’s **main shared-storage folder**, which Android calls `/sdcard`. Despite the name, that usually means the internal storage you browse in the phone’s Files app. A file must be readable over authorized USB debugging, included in the saved plan, and successfully transferred. [How Android organizes files](https://developer.android.com/training/data-storage)
+
+| What you want to keep | What this tool can do | What to use for anything missing |
+| --- | --- | --- |
+| Camera photos, videos, and screenshots | Copies readable files in folders such as `DCIM`, `Pictures`, and `Movies`. Camera files are in scope by default. | Download or export anything that exists only in cloud storage. |
+| Documents, downloads, music, and recordings | Copies readable local files in folders such as `Documents`, `Download`, and `Music`. App exports saved here, such as a contacts `.vcf` file, can be copied too. | Export the data from its app first if it only appears inside that app. |
+| Pictures and attachments saved by chat apps | Copies readable files the app saved in shared storage, including accessible folders under `Android/media`. A copied attachment carries no conversation history. | Use the chat app’s own backup or transfer option for conversations. |
+| Contacts, texts, call history, and phone settings | Android stores these as managed app or system data. The tool does not read those stores directly. | Use Android’s device backup, contact sync, or a supported export. Confirm each category on the new phone. |
+| Installed apps, app settings, game saves, logins, and authenticator accounts | Android isolates app-private storage and credentials. USB debugging on an unrooted phone does not grant the access needed to copy them. A readable cache or offline download may still be tied to the original app, account, or device. | Reinstall apps and use their supported backup, sync, account-transfer, or recovery methods. Transfer authenticator accounts before losing access to the old phone. |
+| A separate physical SD card, a work profile, or another user’s files | The tool inventories the single `/sdcard` root exposed to its USB session. It does not scan other storage volumes or profiles separately. | Check and copy those locations using their own file browser, administrator-approved export, or card reader. |
+| The whole phone, ready to restore | The result is a set of local archives and optionally extracted files. It contains no Android system image and cannot put files back on the phone automatically. | Use Android’s setup transfer or the maker’s migration tools for device setup. Copy or import the recovered files as needed. |
+
+[Android backup and restore guide](https://support.google.com/android/answer/2819582) · [Switch to a new Android device](https://support.google.com/android/answer/6193424)
+
+**What “verified” means.** The tool checks the archives against the saved selection and checks local copies against their recorded hashes. A successful run confirms that its planned jobs finished. It does not inventory protected or cloud-only data, compare hashes calculated on the phone, or take a snapshot of files as they change. Android can also deny access to some shared folders, such as parts of `Android/data`. A permission error during inventory can stop planning even if you intended to exclude that folder.
+
+**Before resetting the old phone.** Review any exclusions, extract the backup, and open files from each category you care about. On the new phone, separately check contacts, messages, chat history, app state, and account access. Keep the old phone and the backup until those checks are done.
 
 ## Beginner guide
 
-Use this to copy photos, documents, downloads, and other accessible files from your phone to a Windows PC. You’ll preview the backup first, then copy and open your files.
+Check [what gets backed up](#what-gets-backed-up) before starting. You’ll preview the backup first, then copy and open your files on the PC.
 
 ### 1. Download the project and tools
 
